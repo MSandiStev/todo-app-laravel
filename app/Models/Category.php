@@ -9,7 +9,7 @@ class Category extends Model // Class Category mewarisi (extends) class Model
 {
     use HasFactory; 
 
-    protected $fillable = [ // Daftar kolom yang BOLEH diisi lewat mass assignment (Category::create([...]))
+    protected $fillable = [ 
         'user_id', // id user pemilik kategori ini
         'name',    // nama kategori
         'color',   // warna kategori dalam format hex

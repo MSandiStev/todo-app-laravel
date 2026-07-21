@@ -11,7 +11,7 @@
     <div class="bg-white p-6 rounded shadow">
         {{-- Form dikirim POST ke route categories.store (method store() di CategoryController) --}}
         <form action="{{ route('categories.store') }}" method="POST">
-            @csrf {{-- wajib: token CSRF, tanpa ini Laravel nolak request (419 error) --}}
+            @csrf
 
             {{-- Input nama kategori --}}
             <div class="mb-4">
