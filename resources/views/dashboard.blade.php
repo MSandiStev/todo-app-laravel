@@ -36,8 +36,8 @@
                     <label class="block text-xs font-semibold text-gray-500 mb-1">Kategori</label>
                     <select name="category" class="border rounded w-full py-2 px-3 text-sm text-gray-700">
                         <option value="">Semua Kategori</option>
-                        @foreach($categories as $cat)
-                            <option value="{{ $cat }}" {{ $category == $cat ? 'selected' : '' }}>{{ $cat }}</option>
+                        @foreach($categories as $id => $name)
+                            <option value="{{ $id }}" {{ (string) $category === (string) $id ? 'selected' : '' }}>{{ $name }}</option>
                         @endforeach
                     </select>
                 </div>
@@ -126,9 +126,10 @@
                         </td>
                         <td class="px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-900">{{ $todo->title }}</td>
                         <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
-                            <span class="px-2 inline-flex text-xs leading-5 font-semibold rounded-full bg-indigo-100 text-indigo-800">
-                                {{ $todo->category }}
-                            </span>
+                        <span class="px-2 inline-flex text-xs leading-5 font-semibold rounded-full"
+                            style="background-color: {{ $todo->category->color ?? '#6c757d' }}1A; color: {{ $todo->category->color ?? '#6c757d' }};">
+                            {{ $todo->category->name ?? '-' }}
+                        </span>
                         </td>
                         <td class="px-6 py-4 whitespace-nowrap text-sm">
                             @php

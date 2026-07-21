@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Category;
 use App\Models\Todo;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -16,25 +17,24 @@ class TodoController extends Controller
 
         // Ambil parameter filter dari query string (?status=&category=&priority=&search=)
         $status   = $request->query('status', 'semua');
-        $category = $request->query('category');
+        $category = $request->query('category'); // ini category_id
         $priority = $request->query('priority');
         $search   = $request->query('search');
 
-        $todos = Todo::where('user_id', $userId)
+        $todos = Todo::with('category') // eager load biar ga N+1 pas nampilin nama kategori di view
+            ->where('user_id', $userId)
             ->status($status)
             ->category($category)
             ->priority($priority)
             ->search($search)
             ->latest()
             ->paginate(10)
-            ->withQueryString(); // biar filter tetep nempel pas pindah halaman
+            ->withQueryString();
 
-        // Data buat dropdown kategori (unik, punya user ini aja)
-        $categories = Todo::where('user_id', $userId)
-            ->select('category')
-            ->distinct()
-            ->orderBy('category')
-            ->pluck('category');
+        // Data buat dropdown kategori (punya user ini aja)
+        $categories = Category::where('user_id', $userId)
+            ->orderBy('name')
+            ->pluck('name', 'id');
 
         // === Data ringkasan untuk Dashboard ===
         $total     = Todo::where('user_id', $userId)->count();
@@ -43,10 +43,11 @@ class TodoController extends Controller
         $progress  = $total > 0 ? round(($completed / $total) * 100) : 0;
 
         // Data buat chart: jumlah task per kategori
-        $chartByCategory = Todo::where('user_id', $userId)
-            ->select('category', DB::raw('count(*) as total'))
-            ->groupBy('category')
-            ->orderBy('category')
+        $chartByCategory = Todo::where('todos.user_id', $userId)
+            ->join('categories', 'todos.category_id', '=', 'categories.id')
+            ->select('categories.name as category', DB::raw('count(*) as total'))
+            ->groupBy('categories.name')
+            ->orderBy('categories.name')
             ->get();
 
         // Data buat chart: jumlah task per prioritas
@@ -74,11 +75,9 @@ class TodoController extends Controller
     // Nampilin form tambah
     public function create()
     {
-        $categories = Todo::where('user_id', Auth::id())
-            ->select('category')
-            ->distinct()
-            ->orderBy('category')
-            ->pluck('category');
+        $categories = Category::where('user_id', Auth::id())
+            ->orderBy('name')
+            ->pluck('name', 'id');
 
         return view('todos.create', compact('categories'));
     }
@@ -88,14 +87,14 @@ class TodoController extends Controller
     {
         $request->validate([
             'title' => 'required|string|max:255',
-            'category' => 'nullable|string|max:100',
+            'category_id' => 'nullable|exists:categories,id',
             'priority' => 'required|in:rendah,sedang,tinggi',
         ]);
 
         Todo::create([
             'user_id' => Auth::id(),
             'title' => $request->title,
-            'category' => $request->category ?: 'Umum',
+            'category_id' => $request->category_id,
             'priority' => $request->priority,
             'is_completed' => false,
         ]);
@@ -110,11 +109,9 @@ class TodoController extends Controller
             abort(403, 'Lu nggak punya akses ke tugas ini cuy!');
         }
 
-        $categories = Todo::where('user_id', Auth::id())
-            ->select('category')
-            ->distinct()
-            ->orderBy('category')
-            ->pluck('category');
+        $categories = Category::where('user_id', Auth::id())
+            ->orderBy('name')
+            ->pluck('name', 'id');
 
         return view('todos.edit', compact('todo', 'categories'));
     }
@@ -128,13 +125,13 @@ class TodoController extends Controller
 
         $request->validate([
             'title' => 'required|string|max:255',
-            'category' => 'nullable|string|max:100',
+            'category_id' => 'nullable|exists:categories,id',
             'priority' => 'required|in:rendah,sedang,tinggi',
         ]);
 
         $todo->update([
             'title' => $request->title,
-            'category' => $request->category ?: 'Umum',
+            'category_id' => $request->category_id,
             'priority' => $request->priority,
             'is_completed' => $request->has('is_completed'),
         ]);

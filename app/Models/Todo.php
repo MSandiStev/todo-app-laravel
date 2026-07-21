@@ -9,26 +9,39 @@ class Todo extends Model
 {
     use HasFactory;
 
-    // Kolom yang diizinkan buat diisi data
     protected $fillable = [
         'user_id',
         'title',
-        'category',
+        'category_id',
         'priority',
+        'deadline',
         'is_completed',
     ];
 
     protected $casts = [
         'is_completed' => 'boolean',
+        'deadline' => 'datetime',
     ];
 
-    // Relasi: Satu todo adalah milik satu user
     public function user()
     {
         return $this->belongsTo(User::class);
     }
 
-    // Scope: filter berdasarkan status (all/completed/pending)
+    public function category()
+    {
+        return $this->belongsTo(Category::class);
+    }
+
+    public function getIsOverdueAttribute(): bool
+    {
+        if (! $this->deadline || $this->is_completed) {
+            return false;
+        }
+
+        return $this->deadline->isPast();
+    }
+
     public function scopeStatus($query, $status)
     {
         if ($status === 'selesai') {
@@ -39,20 +52,18 @@ class Todo extends Model
             return $query->where('is_completed', false);
         }
 
-        return $query; // 'semua' atau kosong -> tidak difilter
+        return $query;
     }
 
-    // Scope: filter berdasarkan kategori
-    public function scopeCategory($query, $category)
+    public function scopeCategory($query, $categoryId)
     {
-        if (! empty($category)) {
-            return $query->where('category', $category);
+        if (! empty($categoryId)) {
+            return $query->where('category_id', $categoryId);
         }
 
         return $query;
     }
 
-    // Scope: filter berdasarkan prioritas
     public function scopePriority($query, $priority)
     {
         if (! empty($priority)) {
@@ -62,7 +73,6 @@ class Todo extends Model
         return $query;
     }
 
-    // Scope: search berdasarkan judul task
     public function scopeSearch($query, $keyword)
     {
         if (! empty($keyword)) {

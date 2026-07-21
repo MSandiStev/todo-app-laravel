@@ -3,6 +3,7 @@
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\TodoController;
+use App\Http\Controllers\CategoryController;
 
 Route::get('/', function () {
     return redirect()->route('login');
@@ -20,6 +21,7 @@ Route::middleware('guest')->group(function () {
 Route::middleware('auth')->group(function () {
     // Dashboard sekarang ngambil data dari TodoController fungsi index
     Route::get('/dashboard', [TodoController::class, 'index'])->name('dashboard');
+    Route::resource('categories', CategoryController::class);
     
     Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
     
