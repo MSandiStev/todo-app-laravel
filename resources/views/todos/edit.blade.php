@@ -7,19 +7,38 @@
     <form action="{{ route('todos.update', $todo->id) }}" method="POST">
         @csrf
         @method('PUT')
-        
+
         <div class="mb-4">
             <label class="block text-gray-700 text-sm font-bold mb-2">Nama Tugas:</label>
-            <input type="text" name="title" value="{{ $todo->title }}" required class="shadow appearance-none border rounded w-full py-2 px-3 text-gray-700 leading-tight focus:outline-none focus:shadow-outline">
+            <input type="text" name="title" value="{{ old('title', $todo->title) }}" required class="shadow appearance-none border rounded w-full py-2 px-3 text-gray-700 leading-tight focus:outline-none focus:shadow-outline">
         </div>
-        
+
+        <div class="mb-4">
+            <label class="block text-gray-700 text-sm font-bold mb-2">Kategori:</label>
+            <input type="text" name="category" value="{{ old('category', $todo->category) }}" list="category-list" class="shadow appearance-none border rounded w-full py-2 px-3 text-gray-700 leading-tight focus:outline-none focus:shadow-outline">
+            <datalist id="category-list">
+                @foreach($categories ?? [] as $cat)
+                    <option value="{{ $cat }}">
+                @endforeach
+            </datalist>
+        </div>
+
+        <div class="mb-4">
+            <label class="block text-gray-700 text-sm font-bold mb-2">Prioritas:</label>
+            <select name="priority" class="shadow border rounded w-full py-2 px-3 text-gray-700 leading-tight focus:outline-none focus:shadow-outline">
+                <option value="rendah" {{ old('priority', $todo->priority) == 'rendah' ? 'selected' : '' }}>Rendah</option>
+                <option value="sedang" {{ old('priority', $todo->priority) == 'sedang' ? 'selected' : '' }}>Sedang</option>
+                <option value="tinggi" {{ old('priority', $todo->priority) == 'tinggi' ? 'selected' : '' }}>Tinggi</option>
+            </select>
+        </div>
+
         <div class="mb-4">
             <label class="flex items-center">
                 <input type="checkbox" name="is_completed" value="1" {{ $todo->is_completed ? 'checked' : '' }} class="mr-2">
                 <span class="text-sm text-gray-700 font-bold">Sudah Selesai</span>
             </label>
         </div>
-        
+
         <button type="submit" class="bg-blue-500 hover:bg-blue-700 text-white font-bold py-2 px-4 rounded">Update Tugas</button>
     </form>
 
