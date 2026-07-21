@@ -237,7 +237,7 @@
 </script>
 <script>
     // ===== DATA UNTUK CHART =====
-    // @json() adalah helper Blade yang otomatis konversi data PHP (array/Collection) ke format JSON
+   // Helper @@json() Blade otomatis konversi data PHP (array/Collection) ke format JSON
     // yang aman dipakai di JavaScript (karakter khusus otomatis di-escape, mencegah XSS)
 
     // $chartByCategory dikirim dari controller, isinya hasil groupBy kategori + hitung jumlah task per kategori
