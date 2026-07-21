@@ -2,6 +2,7 @@
 
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\AuthController;
+use App\Http\Controllers\TodoController;
 
 Route::get('/', function () {
     return redirect()->route('login');
@@ -17,8 +18,12 @@ Route::middleware('guest')->group(function () {
 
 // Protected routes (harus login)
 Route::middleware('auth')->group(function () {
-    Route::get('/dashboard', function () {
-        return view('dashboard');
-    })->name('dashboard');
+    // Dashboard sekarang ngambil data dari TodoController fungsi index
+    Route::get('/dashboard', [TodoController::class, 'index'])->name('dashboard');
+    
     Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
+    
+    // Route CRUD Todo lu tetep di sini
+    // index & show dikecualikan karena halaman utama Todo udah pindah ke dashboard
+    Route::resource('todos', TodoController::class)->except(['index', 'show']);
 });

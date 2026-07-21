@@ -29,4 +29,9 @@ class User extends Authenticatable
             'password' => 'hashed',
         ];
     }
+    // Relasi: Satu user bisa punya banyak todo
+    public function todos()
+    {
+        return $this->hasMany(Todo::class);
+    }
 }
