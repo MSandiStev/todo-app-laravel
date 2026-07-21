@@ -15,12 +15,16 @@
 
         <div class="mb-4">
             <label class="block text-gray-700 text-sm font-bold mb-2">Kategori:</label>
-            <input type="text" name="category" value="{{ old('category', $todo->category) }}" list="category-list" class="shadow appearance-none border rounded w-full py-2 px-3 text-gray-700 leading-tight focus:outline-none focus:shadow-outline">
-            <datalist id="category-list">
-                @foreach($categories ?? [] as $cat)
-                    <option value="{{ $cat }}">
+            {{-- name harus "category_id" (bukan "category"), karena kolom di DB & controller pakai category_id --}}
+            <select name="category_id" class="shadow border rounded w-full py-2 px-3 text-gray-700 leading-tight focus:outline-none focus:shadow-outline">
+                <option value="">-- Pilih Kategori (opsional) --</option>
+                {{-- $categories formatnya id => name (dari Category::pluck('name','id') di controller) --}}
+                @foreach($categories ?? [] as $id => $name)
+                    {{-- old('category_id', $todo->category_id): --}}
+                    {{-- kalau ada error validasi, pakai input lama; kalau nggak, pakai category_id yang tersimpan di todo ini --}}
+                    <option value="{{ $id }}" {{ old('category_id', $todo->category_id) == $id ? 'selected' : '' }}>{{ $name }}</option>
                 @endforeach
-            </datalist>
+            </select>
         </div>
 
         <div class="mb-4">
