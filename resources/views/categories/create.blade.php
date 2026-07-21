@@ -1,8 +1,7 @@
-{{-- Pakai layout yang sama biar navbar & struktur halaman konsisten --}}
 @extends('layouts.app')
 
 @section('content')
-{{-- max-w-lg: lebar form dibatasi biar nggak melebar penuh, cocok buat form pendek --}}
+
 <div class="max-w-lg mx-auto">
 
     <div class="flex flex-wrap items-center justify-between gap-3 mb-6">

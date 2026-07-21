@@ -1,4 +1,4 @@
-@extends('layouts.app') {{-- pakai layout utama app --}}
+@extends('layouts.app')
 
 @section('content')
 <div class="max-w-lg mx-auto">
@@ -11,15 +11,12 @@
         {{-- Berbeda dari create: action-nya perlu id kategori yang mau diedit --}}
         {{-- $category dikirim dari CategoryController@edit lewat compact('category') --}}
         <form action="{{ route('categories.update', $category->id) }}" method="POST">
-            @csrf {{-- token keamanan wajib di semua form POST/PUT/DELETE Laravel --}}
-
-            {{-- HTML form nggak support method PUT, jadi di-spoof pakai @method --}}
+            @csrf
             {{-- ini yang bikin request masuk ke method update() bukan store() --}}
             @method('PUT')
 
             <div class="mb-4">
                 <label class="block text-xs font-semibold text-gray-500 mb-1">Nama Kategori</label>
-                {{-- old('name', $category->name): --}}
                 {{-- prioritas 1: value lama dari input kalau validasi gagal --}}
                 {{-- prioritas 2 (default): nama kategori yang sudah tersimpan di database --}}
                 <input type="text" name="name" value="{{ old('name', $category->name) }}"

@@ -1,11 +1,8 @@
-{{-- Mewarisi layout utama aplikasi (navbar, wrapper HTML, dll) --}}
 @extends('layouts.app')
 
-{{-- Isi konten ini akan disisipkan ke bagian @yield('content') di layout --}}
 @section('content')
 <div class="max-w-4xl mx-auto">
 
-    {{-- Baris judul halaman --}}
     <div class="flex flex-wrap items-center justify-between gap-3 mb-6">
         <h1 class="text-2xl font-bold text-gray-800">Kategori Task</h1>
     </div>
@@ -21,10 +18,9 @@
             </div>
         @endif
 
-        {{-- Tombol menuju form tambah kategori (route: categories.create) --}}
         <div class="mb-4">
             <a href="{{ route('categories.create') }}" class="bg-blue-500 hover:bg-blue-700 text-white font-bold py-2 px-4 rounded">
-                + Tambah Kategori
+                + Tambah Kategori   {{-- Tombol menuju form tambah kategori (route: categories.create) --}}
             </a>
         </div>
 
@@ -49,10 +45,6 @@
                     <tr>
                         {{-- Nomor urut baris --}}
                         <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">{{ $index + 1 }}</td>
-
-                        {{-- Lingkaran kecil menampilkan warna kategori --}}
-                        {{-- style="background-color" diisi langsung dari kolom color di database --}}
-                        {{-- fallback '#6c757d' (abu-abu) kalau color kosong/null --}}
                         <td class="px-6 py-4 whitespace-nowrap text-sm">
                             <span class="inline-block w-5 h-5 rounded-full border" style="background-color: {{ $category->color ?? '#6c757d' }}"></span>
                         </td>
@@ -66,14 +58,10 @@
 
                         {{-- Kolom aksi: link Edit + form Hapus --}}
                         <td class="px-6 py-4 whitespace-nowrap text-center text-sm font-medium">
-                            {{-- Link ke halaman edit, passing id kategori ke route --}}
                             <a href="{{ route('categories.edit', $category->id) }}" class="text-indigo-600 hover:text-indigo-900 mr-3">Edit</a>
-
-                            {{-- Form hapus kategori. HTML form cuma bisa GET/POST, --}}
-                            {{-- makanya perlu @method('DELETE') buat spoof method DELETE ke Laravel --}}
                             <form action="{{ route('categories.destroy', $category->id) }}" method="POST" class="inline-block">
-                                @csrf {{-- token keamanan wajib ada di setiap form POST Laravel --}}
-                                @method('DELETE') {{-- kasih tau Laravel ini request DELETE, bukan POST biasa --}}
+                                @csrf 
+                                @method('DELETE') 
                                 {{-- confirm() nge-pop up dialog konfirmasi browser sebelum submit --}}
                                 <button type="submit" class="text-red-600 hover:text-red-900" onclick="return confirm('Yakin mau dihapus? Task yang pakai kategori ini bakal kehilangan kategorinya, bray!')">Hapus</button>
                             </form>
