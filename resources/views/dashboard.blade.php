@@ -158,9 +158,6 @@
                         </span>
                         </td>
                         <td class="px-6 py-4 whitespace-nowrap text-sm">
-                            {{-- @php: nulis logic PHP biasa langsung di Blade --}}
-                            {{-- Mapping nilai priority (rendah/sedang/tinggi) ke kombinasi class warna Tailwind --}}
-                            {{-- Kalau priority tidak dikenali, fallback ke abu-abu --}}
                             @php
                                 $priorityColor = [
                                     'rendah' => 'bg-gray-100 text-gray-700',
@@ -173,8 +170,6 @@
                             </span>
                         </td>
                         <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
-                            {{-- is_completed adalah boolean (true/false) di database --}}
-                            {{-- ditampilkan sebagai badge hijau "Selesai" atau kuning "Belum" --}}
                             @if($todo->is_completed)
                                 <span class="px-2 inline-flex text-xs leading-5 font-semibold rounded-full bg-green-100 text-green-800">Selesai</span>
                             @else
